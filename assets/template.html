@@ -1053,6 +1053,7 @@ body.present .mv-hot,.static .mv-hot{outline:none!important}
   </div>
   <div class="br">
     <button class="tb livebtn" id="bData" title="立即從試算表／文件更新資料"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3.5v3.6h-3.6M5.5 20.5v-3.6h3.6"/></svg></span><span class="dl"><i class="dot2" id="dDot"></i><em id="dStat">更新資料</em></span></button>
+    <button class="tb" id="bSave" title="存檔：把目前所有修改寫回簡報檔（⌘/Ctrl+S）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg><span>存檔</span></button>
     <div class="dd" id="dd"><button class="tb" id="bExp" title="匯出 HTML／PDF／PPTX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8 11H6.5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16"/></svg><span>匯出</span></button>
     <div class="menu">
       <button data-exp="html">📄 匯出 HTML<small>保留編輯結果</small></button>
@@ -1961,7 +1962,7 @@ document.addEventListener('click',()=>dd.classList.remove('open'));
 dd.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{dd.classList.remove('open');({html:expHTML,play:expPlayer,pdf:expPDF,pptx:expPPTX})[b.dataset.exp]()});
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 
-function cleanRoot(){
+function cleanRoot(o={}){
   const root=document.documentElement.cloneNode(true);
   root.querySelectorAll('.deco').forEach(d=>d.innerHTML='');const ctxm=root.querySelector('#ctx');if(ctxm)ctxm.classList.remove('on');
   root.querySelectorAll('.chartbox,.tbox,.flycv').forEach(b=>b.remove());const cp=root.querySelector('#chartPick');if(cp)cp.innerHTML='';
@@ -1973,7 +1974,8 @@ function cleanRoot(){
   root.querySelector('body').classList.remove('present');
   root.querySelectorAll('.num').forEach(e=>{if(e.dataset.fin)e.textContent=e.dataset.fin;e.removeAttribute('data-fin')});
   root.removeAttribute('style');root.querySelector('#stage').removeAttribute('style');
-  root.dataset.deck=DECK_ID.replace(/-x[0-9a-z]+$/,'')+'-x'+Date.now().toString(36);
+  root.querySelectorAll('#mvGrip,#mvDel').forEach(e=>e.remove());root.querySelectorAll('.mv-hot,.mv-drag').forEach(e=>e.classList.remove('mv-hot','mv-drag'));
+  if(!o.keepId)root.dataset.deck=DECK_ID.replace(/-x[0-9a-z]+$/,'')+'-x'+Date.now().toString(36);   // 匯出成另一份：換新 id；存檔回原檔：保留
   root.dataset.settings=JSON.stringify(S);
   root.dataset.cache=JSON.stringify(CACHE);
   root.dataset.edits=JSON.stringify(EDITS);
@@ -1988,6 +1990,23 @@ function expHTML(){
   download(new Blob(['<!doctype html>\n'+root.outerHTML],{type:'text/html'}),'試算表簡報.html');
   toast('已匯出 HTML（含目前的文字修改與屬性設定）');
 }
+/* 存檔：把目前所有修改（風格、文字、移動、刪除、備忘稿…）打包成完整 HTML，直接寫回簡報檔。
+   Chrome／Edge 用 File System Access：第一次選檔案，之後直接覆蓋；檔案位置記在 IndexedDB（sheet-deck-files），重新開啟也不用再選。
+   其他瀏覽器不能直接寫檔，改成下載 index.html，再手動換掉原檔。 */
+const SAVE_DB='sheet-deck-files';
+async function saveDeck(){
+  const html='<!doctype html>\n'+cleanRoot({keepId:true}).outerHTML;
+  if(!window.showSaveFilePicker){download(new Blob([html],{type:'text/html'}),'index.html');toast('這個瀏覽器不能直接存回原檔，已下載 index.html：請用它換掉原本的簡報檔（Chrome、Edge 可以直接存）',6000);return}
+  try{
+    let h=await idbOp(SAVE_DB,'h','get',KEY);
+    if(h&&h.queryPermission&&await h.queryPermission({mode:'readwrite'})!=='granted'&&await h.requestPermission({mode:'readwrite'})!=='granted')h=null;
+    if(!h){h=await showSaveFilePicker({suggestedName:'index.html',types:[{description:'簡報 HTML',accept:{'text/html':['.html']}}]});await idbOp(SAVE_DB,'h','put',KEY,h)}
+    const w=await h.createWritable();await w.write(html);await w.close();
+    toast('已存檔到「'+h.name+'」（'+new Date().toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})+'）');
+  }catch(e){if(e&&e.name==='AbortError')return;toast('存檔失敗：'+(e&&e.message||e)+'。可以改用「匯出 → 匯出 HTML」',6000)}
+}
+{const b=document.getElementById('bSave');if(b)b.onclick=saveDeck}
+addEventListener('keydown',e=>{if(PLAYER)return;if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveDeck()}});
 function expPlayer(){
   const root=cleanRoot();
   ['#bar','#side','#panel','#pager','#toast','#printroot','#chartPick','#ctx'].forEach(q=>{const e=root.querySelector(q);if(e)e.remove()});
