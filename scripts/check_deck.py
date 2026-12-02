@@ -11,6 +11,7 @@ Usage:
 Exit code 1 on any problem; each message says where, the rule, and how to fix it.
 """
 import collections, os, re, sys
+from html.parser import HTMLParser
 
 PLACEHOLDER = '__DECK_ID__'
 RULE = '規則：每份簡報的存檔鍵名來自 <html data-deck="…">，每份都要不一樣；不能用網址路徑（開啟簡報.command 讓每份簡報都是 /index.html，會互相覆蓋）。'
@@ -103,6 +104,59 @@ def check(path, h):
     return errs, deck
 
 
+# 投影片上每段看得到的字都要包在 data-ed 裡：拖曳、刪除、改字都只認得 data-ed（和每頁最外層的區塊），沒包到的字就動不了
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+WORDY = re.compile(r'[0-9A-Za-z\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]')   # 有字母、數字或中日韓文字才算「文字」；› ★ 表情符號這類裝飾不算
+
+
+class SlideText(HTMLParser):
+    """找出 #stage 裡各頁不在 data-ed 裡的文字（<script> 裡的頁面範本字串不算）。"""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.found, self.n = [], [], 0   # stack：(標籤, 有沒有 data-ed, 是否在投影片裡, 頁 id, 是否略過)；n：第幾張投影片
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        top = self.stack[-1] if self.stack else ('', False, False, '', False)
+        cls = (a.get('class') or '').split()
+        in_slide = top[2] or (tag == 'section' and 'slide' in cls)
+        if tag == 'section' and 'slide' in cls:
+            self.n += 1
+            sid = a.get('data-sid') or f'{self.n}（第 {self.n} 張）'
+        else:
+            sid = top[3]
+        skip = top[4] or tag in ('script', 'style', 'svg', 'template') or 'deco' in cls
+        frame = (tag, top[1] or 'data-ed' in a, in_slide, sid, skip)
+        if tag not in VOID:
+            self.stack.append(frame)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        if not self.stack:
+            return
+        tag, ed, in_slide, sid, skip = self.stack[-1]
+        t = ' '.join(data.split())
+        if in_slide and not ed and not skip and WORDY.search(t):
+            self.found.append((sid, t, self.getpos()[0]))
+
+
+def check_editable(path, h):
+    errs = []
+    if 'function saveS' in h:   # 只查有控制台的簡報（範本、複製出去的簡報）；純簡報匯出檔也帶著這段程式
+        if not all(k in h for k in ('function mvTag(', 'function mvHide(', "grip.id='mvGrip'", "del.id='mvDel'")):
+            errs.append(f'{path}：沒有「拖曳移動／刪除」功能（找不到 mvTag／mvHide／mvGrip／mvDel）。規則：每份簡報的文字和區塊都要能拖曳移動、刪除。修法：這份是舊版範本做的，請從最新的 assets/template.html 複製，或把範本裡「每段文字、每個區塊都能拖曳移動」那一段程式和 #mvGrip／#mvDel 樣式、「找回這一頁刪掉的文字與區塊」按鈕補進來。')
+    p = SlideText()
+    p.feed(h)
+    for sid, t, line in p.found:
+        errs.append(f'{path}:{line}：第 {sid or "?"} 頁的文字「{t[:24]}」沒有包在 data-ed 裡，不能改字、拖曳或刪除。規則：投影片上每段看得到的字都要在有 data-ed 的元素裡。修法：在包著這段字的元素加上 data-ed（例如 <span class="no" data-ed>1</span>）；純裝飾符號（› ★ 表情符號）不用加。')
+    return errs
+
+
 def main(argv):
     files = [os.path.join(a, 'index.html') if os.path.isdir(a) else a for a in argv]
     if not files:
@@ -110,7 +164,9 @@ def main(argv):
     errs, seen = [], {}
     for f in files:
         print('檢查', f)
-        e, deck = check(f, open(f, encoding='utf-8').read())
+        h = open(f, encoding='utf-8').read()
+        e, deck = check(f, h)
+        e += check_editable(f, h)
         errs += e
         if deck and deck != PLACEHOLDER and not e:
             seen.setdefault(deck, []).append(f)

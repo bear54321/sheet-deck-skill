@@ -1018,6 +1018,16 @@ body.flyhover #stage{cursor:grab}body.flydrag #stage,body.flydrag #stage *{curso
 #space .hprep{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);padding:14px 28px;border-radius:999px;font-size:17px;color:#7a5a52;box-shadow:0 10px 30px rgba(120,70,60,.15);pointer-events:none;white-space:nowrap}
 #space .sdeco{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:50%;pointer-events:none;box-sizing:border-box;will-change:transform}
 #space .hpg{font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+/* 拖曳移動把手 */
+#mvGrip{position:fixed;z-index:9999;display:none;align-items:center;justify-content:center;width:28px;height:36px;border-radius:7px;background:var(--ui,#1f9d63);color:#fff;font-size:18px;cursor:move;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.2);user-select:none}
+#mvDel{position:fixed;z-index:9999;display:none;align-items:center;justify-content:center;width:28px;height:30px;border-radius:7px;background:#fff;border:1.5px solid #e0b4ac;font-size:15px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);user-select:none}
+#mvDel:hover{background:#fdecea}
+body.present #mvGrip,body.present #mvDel{display:none!important}
+.mv-gone{display:none!important}
+.mv-hot{outline:2px dashed rgba(31,157,99,.55);outline-offset:4px}
+.mv-drag{outline-color:rgba(31,157,99,.9);opacity:.9}
+body.present .mv-hot,.static .mv-hot{outline:none!important}
+.tb:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body data-hl="glass" data-anim="on" data-leaf="on">
@@ -1027,6 +1037,9 @@ body.flyhover #stage{cursor:grab}body.flydrag #stage,body.flydrag #stage *{curso
   <div class="bc">
     <button class="tb" id="bPlay" title="從目前頁開始播放（Esc 離開）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg><span>播放</span></button>
     <button class="tb" id="bPres" title="講者模式：另開一個視窗，顯示備忘稿、下一頁和計時器（快捷鍵 P）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4M7 8h6M7 11.5h4"/></svg><span>講者</span></button>
+    <span class="sep"></span>
+    <button class="tb" id="bUndo" title="還原上一個動作（⌘/Ctrl+Z）" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>還原</span></button>
+    <button class="tb" id="bRedo" title="重做（⌘/Ctrl+Shift+Z）" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>重做</span></button>
     <span class="sep"></span>
     <button class="tb" id="bAddPg" title="在目前頁之後新增一頁（⌘/Ctrl+Enter）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg><span>新增頁</span></button>
     <button class="tb" id="bText" title="新增文字框"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5h14M12 6.5V19M9 19h6"/></svg><span>文字</span></button>
@@ -1118,6 +1131,7 @@ body.flyhover #stage{cursor:grab}body.flydrag #stage,body.flydrag #stage *{curso
   <div id="slideFmt">
   <div class="grp"><label class="h">講者備忘稿 <small id="noteNo" style="font-weight:400;color:#999"></small></label>
     <textarea id="sNotes" rows="5"></textarea></div>
+  <div class="grp" id="mvRestoreGrp" style="display:none"><button class="btn" id="mvRestore" style="width:100%;justify-content:center">↩ 找回這一頁刪掉的文字與區塊</button></div>
   <div class="grp"><label class="h">高亮樣式</label>
     <div class="seg" data-k="hl"><button data-v="glass">玻璃</button><button data-v="capsule">膠囊</button><button data-v="underline">下劃線</button><button data-v="text">文字</button></div></div>
   <div class="grp"><label class="h">主色調</label>
@@ -2894,7 +2908,7 @@ if(!PLAYER){
     tB.classList.toggle('on',+cs.fontWeight>=600);tI.classList.toggle('on',cs.fontStyle==='italic');
     let u=false;for(let x=n;x&&x!==edEl.parentNode;x=x.parentNode){if(x.nodeType===1&&/underline/.test(getComputedStyle(x).textDecorationLine)){u=true;break}}tU.classList.toggle('on',u);tM.classList.toggle('on',!!markOf(n));
     tColor.value=toHex(cs.color);document.querySelectorAll('#textGrp .tcol button').forEach(b=>b.classList.toggle('on',b.dataset.c.toLowerCase()===tColor.value.toLowerCase()));
-    tDelBox.style.display=edEl.closest('.tbox')?'flex':'none'}
+    tDelBox.style.display='flex';tDelBox.textContent=edEl.closest('.tbox')?'🗑 刪除這個文字框':'🗑 刪除這段文字'}
   const _show=showText;showText=function(){_show();styleState()};
   function setStyle(kind,val){if(!edEl){toast('先點一下投影片上的文字');return}const r=restoreSel();
     if(r){edEl.focus({preventScroll:true});const s=getSelection();if(!s.rangeCount||s.isCollapsed){s.removeAllRanges();s.addRange(r)}
@@ -2917,7 +2931,7 @@ if(!PLAYER){
   tB.onclick=()=>setStyle('bold');tI.onclick=()=>setStyle('italic');tU.onclick=()=>setStyle('underline');
   document.querySelectorAll('#textGrp .tcol button').forEach(b=>b.onclick=()=>setStyle('color',b.dataset.c));
   tColor.addEventListener('input',()=>setStyle('color',tColor.value));
-  tDelBox.onclick=()=>{const b=edEl&&edEl.closest('.tbox');if(b)delTb(b.dataset.tid)};
+  tDelBox.onclick=()=>{const b=edEl&&edEl.closest('.tbox');if(b)delTb(b.dataset.tid);else if(edEl){const el=edEl;window.__textUI.el=null;mvHide(el)}};
   addEventListener('keydown',e=>{if(!edEl||!(e.metaKey||e.ctrlKey)||e.shiftKey||e.altKey)return;const a=document.activeElement;if(!a||!a.isContentEditable)return;
     const k=e.key.toLowerCase();if(k==='b'||k==='i'||k==='u'){e.preventDefault();savedRange=selRange()?selRange().cloneRange():null;setStyle({b:'bold',i:'italic',u:'underline'}[k])}},true);
   window.__textUI={get el(){return edEl},set el(v){edEl=v;savedRange=null;showText()}};
@@ -3141,7 +3155,78 @@ if(!PLAYER){
     inp.click()};
 }
 renderTexts();setEditable(!PLAYER);renderAllCharts();apply();fit();buildThumbs();refreshData(true);schedule();
+/* ---------------- 每段文字、每個區塊都能拖曳移動（位置存在 S.mv，跟著存檔與匯出 HTML） ---------------- */
+const MV_SEL='.card,.kp,.chip,.pt,.pr,.fm,.ringbox,.legend,.code,img';   // 可以整塊拖曳的元件（文字另外由 [data-ed] 加入）
+function mvList(s){const out=[...s.querySelectorAll('[data-ed]')].filter(e=>!e.closest('.tbox'));
+  [...s.children].filter(c=>!c.matches('.deco,.chartbox,.tbox,.flycv,canvas')).forEach(c=>out.push(c));
+  s.querySelectorAll(MV_SEL).forEach(c=>out.push(c));return [...new Set(out)].filter(e=>!e.closest('.chartbox,.tbox,.flycv'))}
+function mvTag(s){let n=0;mvList(s).forEach(el=>{const k=el.dataset.id||(s.dataset.sid+'-m'+(n++));el.dataset.mk=k;el.classList.toggle('mv-gone',mvHidden(k));const m=(S.mv||{})[k];el.style.translate=m?m[0]+'px '+m[1]+'px':''})}
+/* 刪除：範本內建的文字和區塊不能真的拿掉（重新載入會從原始頁面長回來），所以記在 S.hide 裡藏起來；「幻燈片」面板可以找回 */
+function mvHidden(k){return !!(S.hide&&S.hide[k])}
+function mvHide(el){const k=el&&el.dataset.mk;if(!k)return;(S.hide=S.hide||{})[k]=1;el.classList.add('mv-gone');el.classList.remove('mv-hot');
+  const g=document.getElementById('mvGrip'),d=document.getElementById('mvDel');if(g)g.style.display='none';if(d)d.style.display='none';
+  saveS();thumbsLater();mvRestoreUI();toast('已刪除；要找回的話，到右側「幻燈片」面板按「找回這一頁刪掉的文字與區塊」')}
+function mvRestoreUI(){const g=document.getElementById('mvRestoreGrp');if(!g)return;const sl=slides[cur];
+  const n=sl?[...sl.querySelectorAll('.mv-gone')].length:0;g.style.display=n?'':'none';document.getElementById('mvRestore').textContent='↩ 找回這一頁刪掉的文字與區塊（'+n+'）'}
+allSlides().forEach(mvTag);
+{const _sn=syncNotes;syncNotes=function(){_sn.apply(this,arguments);mvRestoreUI()}}
+{const b=document.getElementById('mvRestore');if(b)b.onclick=()=>{const sl=slides[cur];if(!sl)return;sl.querySelectorAll('.mv-gone').forEach(el=>{if(S.hide)delete S.hide[el.dataset.mk];el.classList.remove('mv-gone')});saveS();thumbsLater();mvRestoreUI();toast('已找回這一頁的文字與區塊')}}
+{const _prep=prepSlide;prepSlide=function(s){_prep(s);mvTag(s)}}
+if(!PLAYER){
+  const grip=document.createElement('div');grip.id='mvGrip';grip.title='拖曳移動（雙擊回到原位）';grip.textContent='⠿';document.body.appendChild(grip);
+  const del=document.createElement('div');del.id='mvDel';del.title='刪除';del.textContent='🗑';document.body.appendChild(del);
+  let hot=null,drag=null,hideT;
+  const place=()=>{if(!hot)return;const r=hot.getBoundingClientRect();grip.style.left=Math.max(4,r.left-34)+'px';grip.style.top=Math.max(4,r.top)+'px';del.style.left=grip.style.left;del.style.top=(Math.max(4,r.top)+40)+'px'};
+  const show=el=>{clearTimeout(hideT);if(hot&&hot!==el)hot.classList.remove('mv-hot');hot=el;el.classList.add('mv-hot');grip.style.display='flex';del.style.display='flex';place()};
+  const inBand=(x,y)=>{if(!hot)return false;const r=hot.getBoundingClientRect(),g=del.getBoundingClientRect();return x>=r.left-46&&x<=r.left+Math.min(r.width,48)&&y>=r.top-8&&y<=Math.max(r.bottom,g.bottom)+8};
+  let px=-1,py=-1;document.addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;
+    if(hot&&!drag&&e.target!==grip&&e.target!==del&&!hot.contains(e.target)&&!inBand(px,py)&&!(e.target.closest&&e.target.closest('#stage [data-mk]')))hide()},true);
+  const hide=()=>{if(drag)return;clearTimeout(hideT);hideT=setTimeout(()=>{if(inBand(px,py))return;if(hot)hot.classList.remove('mv-hot');hot=null;grip.style.display='none';del.style.display='none'},350)};
+  stage.addEventListener('pointerover',e=>{if(drag||body.classList.contains('present'))return;const el=e.target.closest('[data-mk]');if(hot&&el!==hot&&!hot.contains(el)&&inBand(e.clientX,e.clientY)){clearTimeout(hideT);return}if(el&&el.closest('.slide.active'))show(el)});
+  stage.addEventListener('pointerout',e=>{if(!e.relatedTarget||!hot||!hot.contains(e.relatedTarget))hide()});
+  grip.addEventListener('pointerenter',()=>clearTimeout(hideT));grip.addEventListener('pointerleave',hide);
+  del.addEventListener('pointerenter',()=>clearTimeout(hideT));del.addEventListener('pointerleave',hide);
+  del.addEventListener('click',()=>{if(hot)mvHide(hot);hot=null});
+  grip.addEventListener('pointerdown',e=>{if(!hot)return;e.preventDefault();try{grip.setPointerCapture(e.pointerId)}catch(_){}
+    const k=hot.dataset.mk,o=(S.mv||{})[k]||[0,0],sx=e.clientX,sy=e.clientY,sc=stageScale(),sn=v=>Math.round(v/5)*5;drag={k,moved:false};hot.classList.add('mv-drag');
+    const mv=ev=>{const x=sn(o[0]+(ev.clientX-sx)/sc),y=sn(o[1]+(ev.clientY-sy)/sc);if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>2)drag.moved=true;hot.style.translate=x+'px '+y+'px';(S.mv=S.mv||{})[k]=[x,y];place()};
+    const up=()=>{grip.removeEventListener('pointermove',mv);grip.removeEventListener('pointerup',up);grip.removeEventListener('pointercancel',up);if(hot)hot.classList.remove('mv-drag');if(drag.moved){saveS();thumbsLater()}drag=null};
+    grip.addEventListener('pointermove',mv);grip.addEventListener('pointerup',up);grip.addEventListener('pointercancel',up)});
+  grip.addEventListener('dblclick',()=>{if(!hot)return;const k=hot.dataset.mk;if(S.mv)delete S.mv[k];hot.style.translate='';place();saveS();thumbsLater();toast('已回到原位')});
+  addEventListener('scroll',place,true);addEventListener('resize',place);
+  document.addEventListener('keydown',()=>{if(!drag&&hot){hot.classList.remove('mv-hot');hot=null;grip.style.display='none';del.style.display='none'}});
+}
 syncOrder();buildThumbs();slides[0].classList.add('active');cur=0;go(0,1,true);
+/* ---------------- 還原／重做 ----------------
+   每次存檔（saveS／saveEdits）前的狀態記成一步，1 秒內連續的改動（打字、連續拖曳）算同一步。
+   歷史存在 sessionStorage：重新載入後還在，關掉分頁就清掉。還原時把設定 S 與文字 EDITS 換回那一步，再重新載入畫面，
+   所以版型、圖表、文字框、拖曳、刪除……所有功能都會一起回到那一步。匯入的檔案資料（S.srcs[].data）太大，不放進歷史，還原時沿用目前的資料。 */
+if(!PLAYER){
+  const HK=KEY+':hist';
+  const strip=o=>{const c=JSON.parse(JSON.stringify(o));if(c.srcs)for(const k in c.srcs)if(c.srcs[k]&&c.srcs[k].data)c.srcs[k].data=null;return c};
+  const snap=()=>JSON.stringify({S:strip(S),E:EDITS});
+  let H={u:[],r:[]};try{const h=JSON.parse(sessionStorage.getItem(HK)||'null');if(h&&Array.isArray(h.u)&&Array.isArray(h.r))H=h}catch(e){}
+  let last=snap(),lastT=0;
+  const keepH=()=>{for(;;){try{sessionStorage.setItem(HK,JSON.stringify(H));return}catch(e){if(!H.u.length&&!H.r.length)return;(H.u.length?H.u:H.r).shift()}}};
+  const bU=document.getElementById('bUndo'),bR=document.getElementById('bRedo');
+  const ui=()=>{if(bU)bU.disabled=!H.u.length;if(bR)bR.disabled=!H.r.length};
+  function record(){const now=snap();if(now===last)return;const t=Date.now();if(t-lastT>1000||!H.u.length){H.u.push(last);if(H.u.length>60)H.u.shift()}lastT=t;H.r=[];last=now;keepH();ui()}
+  const _s=saveS,_e=saveEdits;saveS=function(){_s();record()};saveEdits=function(){_e();record()};
+  function jump(from,to,undo){if(!from.length){toast(undo?'沒有可以還原的動作':'沒有可以重做的動作');return}
+    to.push(snap());const o=JSON.parse(from.pop()),data={};
+    if(S.srcs)for(const k in S.srcs)if(S.srcs[k]&&S.srcs[k].data)data[k]=S.srcs[k].data;
+    S=o.S;if(S.srcs)for(const k in data)if(S.srcs[k]&&S.srcs[k].data==null)S.srcs[k].data=data[k];
+    EDITS=o.E;_s();_e();keepH();
+    try{sessionStorage.setItem(KEY+':cur',String(cur));sessionStorage.setItem(KEY+':msg',undo?'已還原上一個動作':'已重做')}catch(e){}
+    location.reload()}
+  if(bU)bU.onclick=()=>jump(H.u,H.r,true);if(bR)bR.onclick=()=>jump(H.r,H.u,false);
+  addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||body.classList.contains('present'))return;const k=e.key.toLowerCase(),a=document.activeElement;
+    if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;   // 正在打字：交給瀏覽器自己的復原
+    if(k==='z'&&!e.shiftKey){e.preventDefault();jump(H.u,H.r,true)}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();jump(H.r,H.u,false)}});
+  ui();
+  try{const c=sessionStorage.getItem(KEY+':cur');if(c!=null){sessionStorage.removeItem(KEY+':cur');const n=+c;if(n>0&&n<slides.length)go(n,1,true)}
+    const m=sessionStorage.getItem(KEY+':msg');if(m){sessionStorage.removeItem(KEY+':msg');toast(m)}}catch(e){}
+}
 })();
 </script>
 </body>

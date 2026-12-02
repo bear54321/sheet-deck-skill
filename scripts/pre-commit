@@ -1,6 +1,7 @@
 #!/bin/bash
 # commit 前自動跑簡報檢查，讓規則不必靠人記得：
-#   check_deck.py     每份簡報有自己的 data-deck（存檔鍵名），不能用網址
+#   check_deck.py     每份簡報有自己的 data-deck（存檔鍵名），不能用網址；有拖曳／刪除功能；投影片上的字都包在 data-ed 裡
+#   check_edit_ui.py  用 headless Chrome 實際拖曳、刪除、重新載入、找回文字（沒裝 Chrome 的電腦會略過並提醒）
 #   check_ai_calls.py AI 請求經過 httpJSON()（遇到 5xx 會重試）
 #   test_migrate.py   舊存檔轉換集中在 MIGRATIONS，用舊存檔範例實測（需要 Node.js）
 #   check_deco.py     插圖踩過的坑：程式語法、url(#id) 漸層、被 class 蓋掉的線寬、標題動畫、data-settings 少了 v
@@ -37,6 +38,7 @@ python3 "$root/scripts/check_deck.py" "${rel[@]}" || fail=1
 python3 "$root/scripts/check_ai_calls.py" "${rel[@]}" || fail=1
 python3 "$root/scripts/check_deco.py" "${rel[@]}" || fail=1
 python3 "$root/scripts/test_migrate.py" "${rel[@]}" || fail=1
+python3 "$root/scripts/check_edit_ui.py" "${rel[@]}" || fail=1
 if [ $fail -ne 0 ]; then
   echo
   echo "commit 已取消：上面的簡報檢查沒通過。照訊息裡的「修法」改好、git add 之後再 commit。"
