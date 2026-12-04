@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;600;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -939,7 +940,7 @@ body[data-anim=off] .slide .hd p::before{animation:none!important}
 .tpre{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
 .tpre button{border:1px solid var(--ui-line);background:#fff;border-radius:8px;padding:7px 0;font-size:12px;color:#555;cursor:pointer}
 .tpre button:hover{background:#f4f2ee}
-[data-ed][contenteditable]:focus{outline:2px dashed rgba(31,157,99,.6);outline-offset:4px;border-radius:4px}
+[data-ed][contenteditable]:focus{outline:2px dashed rgba(20,20,20,.55);outline-offset:4px;border-radius:4px}
 
 .tsty{display:flex;gap:8px}
 .tsty button{flex:1;height:40px;white-space:nowrap;padding:0 4px;border:1px solid var(--ui-line);background:#fff;border-radius:10px;font-size:18px;color:#444;cursor:pointer}
@@ -952,8 +953,8 @@ body[data-anim=off] .slide .hd p::before{animation:none!important}
 /* text boxes */
 .tbox{padding:6px 10px;border-radius:8px;border:2px dashed transparent}
 .tbox .tbt{font-size:40px;color:#4A5656;line-height:1.5;min-height:1.5em;outline:none;word-break:break-word}
-.tbox:hover{border-color:rgba(31,157,99,.25)}
-.tbox.sel{border-color:rgba(31,157,99,.7)}
+.tbox:hover{border-color:rgba(20,20,20,.2)}
+.tbox.sel{border-color:rgba(20,20,20,.7)}
 .tbox .grip{position:absolute;left:-40px;top:6px;width:32px;height:40px;border-radius:8px;background:var(--ui);color:#fff;font-style:normal;font-size:22px;display:none;align-items:center;justify-content:center;cursor:move;touch-action:none}
 .tbox .h{position:absolute;right:-13px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ui);display:none;cursor:ew-resize;touch-action:none}
 .tbox:hover .grip,.tbox.sel .grip{display:flex}.tbox:hover .h,.tbox.sel .h{display:block}
@@ -1019,15 +1020,163 @@ body.flyhover #stage{cursor:grab}body.flydrag #stage,body.flydrag #stage *{curso
 #space .sdeco{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:50%;pointer-events:none;box-sizing:border-box;will-change:transform}
 #space .hpg{font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
 /* 拖曳移動把手 */
-#mvGrip{position:fixed;z-index:9999;display:none;align-items:center;justify-content:center;width:28px;height:36px;border-radius:7px;background:var(--ui,#1f9d63);color:#fff;font-size:18px;cursor:move;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.2);user-select:none}
+#mvGrip{position:fixed;z-index:9999;display:none;align-items:center;justify-content:center;width:28px;height:36px;border-radius:7px;background:var(--ui,#141414);color:#fff;font-size:18px;cursor:move;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.2);user-select:none}
 #mvDel{position:fixed;z-index:9999;display:none;align-items:center;justify-content:center;width:28px;height:30px;border-radius:7px;background:#fff;border:1.5px solid #e0b4ac;font-size:15px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);user-select:none}
 #mvDel:hover{background:#fdecea}
 body.present #mvGrip,body.present #mvDel{display:none!important}
 .mv-gone{display:none!important}
-.mv-hot{outline:2px dashed rgba(31,157,99,.55);outline-offset:4px}
-.mv-drag{outline-color:rgba(31,157,99,.9);opacity:.9}
+.mv-hot{outline:2px dashed rgba(20,20,20,.5);outline-offset:4px}
+.mv-drag{outline-color:rgba(20,20,20,.85);opacity:.9}
 body.present .mv-hot,.static .mv-hot{outline:none!important}
 .tb:disabled{opacity:.35;cursor:default}
+/* ================= 控制台改版：暖灰畫布、黑白元件、強調色黑、Geist ================
+   只改編輯介面（工具列、目錄、面板、選單、分頁器、toast）；投影片與版型不受影響。
+   動態由下方 UI 彈簧程式（uiSpring）驅動；系統開了「減少動態」就直接切換。 */
+:root{--ui:#141414;--ui-line:#E3E0DA;--ui-bg:#E9E6E1;--ui-h:#F1EFEB;--ui-sub:#8A857E;--ui-font:Geist,'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
+#bar,#side,#panel,#pager,#toast,.ctx,#failPop{font-family:var(--ui-font)}
+#bar{left:12px;right:12px;top:10px;height:58px;border:0;border-radius:16px;padding:0 8px}
+#side{left:12px;top:80px;bottom:12px;width:208px;border:0;border-radius:16px}
+#side h4{padding:16px 14px 10px;font-size:14px;border-bottom:0}
+#thumbs{padding:10px 12px}
+.stool{padding:4px 12px}
+.stool button{border:0;background:none;border-radius:10px;color:var(--ui)}
+.stool button:hover{background:var(--ui-h)}
+.stool button span{color:var(--ui-sub)}
+.stool button.wide{background:var(--ui);border-color:var(--ui);border-radius:10px}
+.stool button.wide:hover{background:#000}
+.stool button.has{box-shadow:inset 0 0 0 1.5px var(--ui)}
+.thumb{box-shadow:0 0 0 1px var(--ui-line)}
+.thumb.on{box-shadow:0 0 0 2px var(--ui)}
+.thumb.on .tno{background:var(--ui)}
+.thumb.dropB{box-shadow:0 -9px 0 -5px var(--ui),0 0 0 1px var(--ui-line)}
+.thumb.dropA{box-shadow:0 9px 0 -5px var(--ui),0 0 0 1px var(--ui-line)}
+#panel{right:12px;top:80px;bottom:12px;width:300px;border:0;border-radius:16px}
+#panel .ph{border-bottom:0;color:var(--ui);text-align:left;font-size:14px}
+#panel .grp{border-bottom-color:var(--ui-line)}
+.grp label.h{color:var(--ui-sub);letter-spacing:0;font-size:12px}
+#view{left:232px;right:324px;top:80px}
+body.noside #view{left:12px}body.nopanel #view{right:12px}
+body.present #view{left:0!important;right:0!important;top:0!important}
+#pager{border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.06);padding:4px;font-family:var(--ui-font)}
+#pager button{border-radius:999px;color:var(--ui)}
+#pager button:hover{background:var(--ui-h)}
+.tb{color:var(--ui);border-radius:12px;font-family:var(--ui-font);font-weight:500}
+.tb:hover{background:var(--ui-h)}
+.tb:active{transform:none}
+#bar svg,#side svg,#panel svg,#pager svg{stroke-width:1.6}
+#bPlay{background:var(--ui);color:#fff;min-width:60px}
+#bPlay:hover{background:#000}
+#bPlay svg{color:#fff}
+.tb.ib.on{color:var(--ui);background:var(--ui-h)}
+.sep{background:var(--ui-line)}
+.btn{border-color:var(--ui-line);color:var(--ui);font-family:var(--ui-font)}
+.btn.pri{background:var(--ui);border-color:var(--ui)}
+.btn.pri:hover{background:#000}
+select,#panel input[type=password],#panel input[type=text]{border-color:var(--ui-line);font-family:var(--ui-font)}
+#sNotes:focus{border-color:var(--ui);box-shadow:0 0 0 3px rgba(20,20,20,.1)}
+.sw button.on{border-color:var(--ui)}
+/* 右上分頁（格式／動畫／文件）：沒有底色，選中的分頁下方一條液體底線 */
+.itabs{position:relative;background:none;padding:0}
+.itabs .tb.on{background:none;color:var(--ui);box-shadow:none}
+.itabs .tb:not(.on){color:var(--ui-sub)}
+.itabs .ul{position:absolute;bottom:3px;height:3px;border-radius:2px;background:var(--ui);pointer-events:none}
+/* 分段控制：白色指示塊用彈簧滑動（.liq 由程式加上） */
+.seg,.segc{position:relative;background:var(--ui-h);border-radius:10px;padding:3px}
+.seg button,.segc button{position:relative;z-index:1;border-radius:8px;color:var(--ui-sub);font-family:var(--ui-font)}
+.seg button.on,.segc button.on{background:none;box-shadow:none;color:var(--ui);font-weight:600}
+.seg .liq,.segc .liq{position:absolute;top:3px;bottom:3px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--ui-line);pointer-events:none}
+/* 只有開／關兩個選項的設定改成開關：原本的兩個按鈕還在（藏起來），開關按下就去按另一個 */
+.seg.as-sw{display:none}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;font-size:14px;color:var(--ui)}
+.uisw{position:relative;width:44px;height:26px;border-radius:13px;border:0;padding:0;flex:none;background:#D9D5CF}
+.uisw .kn{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.uisw:focus-visible,.tb:focus-visible,.seg button:focus-visible{outline:2px solid var(--ui);outline-offset:2px}
+/* 滑桿：細黑軌道、白圓鈕；拖過頭時由程式把寬度拉長再彈回 */
+#panel input[type=range],#textGrp input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:none;--p:50%;position:relative}
+#panel input[type=range]::-webkit-slider-runnable-track,#textGrp input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ui) var(--p),var(--ui-line) var(--p))}
+#panel input[type=range]::-moz-range-track,#textGrp input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--ui-line)}
+#panel input[type=range]::-moz-range-progress,#textGrp input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ui)}
+#panel input[type=range]::-webkit-slider-thumb,#textGrp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--ui-line),0 1px 3px rgba(0,0,0,.2)}
+#panel input[type=range]::-moz-range-thumb,#textGrp input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--ui-line),0 1px 3px rgba(0,0,0,.2)}
+/* 下拉選單：白卡是 ::before，由程式把它從按鈕的位置長大；選項依序模糊淡入 */
+.menu{background:none;border:0;box-shadow:none;isolation:isolate;font-family:var(--ui-font)}
+.menu::before{content:'';position:absolute;z-index:-1;left:var(--m-l,0px);top:var(--m-t,0px);right:var(--m-r,0px);bottom:var(--m-b,0px);border-radius:var(--m-rad,14px);background:#fff;box-shadow:0 0 0 1px var(--ui-line),0 18px 40px rgba(0,0,0,.12)}
+.menu button:hover{background:var(--ui-h)}
+.dd.open .menu>*,.dd.open #themeBox>*{animation:uiIn .2s calc(var(--i,0)*16ms + 60ms) both}
+.dd.closing .menu{display:block;pointer-events:none}#ddTh.closing .menu{display:grid}
+.dd.closing .menu>*{opacity:0;filter:blur(4px);transition:opacity .1s,filter .1s}
+@keyframes uiIn{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:none}}
+#themeBox button.on{background:var(--ui-h);box-shadow:inset 0 0 0 1.5px var(--ui)}
+/* 載入中 → 打勾：同一顆按鈕換圖示、換字，用短暫模糊交換 */
+.tb .tic{position:relative;display:block;width:22px;height:22px;flex:none}
+.tb .tic>svg{position:absolute;inset:0;transition:opacity .14s,filter .14s}
+.tb .tic .t-spin,.tb .tic .t-chk{opacity:0;filter:blur(3px)}
+.tb[data-st] .tic>svg:first-child{opacity:0;filter:blur(3px)}
+.tb[data-st=busy] .t-spin{opacity:1;filter:none;animation:spin .8s linear infinite}
+.tb[data-st=done] .t-chk{opacity:1;filter:none}
+.tb .t-chk path{stroke-dasharray:24;stroke-dashoffset:24}
+.tb[data-st=done] .t-chk path{stroke-dashoffset:0;transition:stroke-dashoffset .3s .05s}
+.tb>span:not(.tic):not(.ic):not(.dl){transition:opacity .14s,filter .14s}
+.tb.lbswap>span:not(.tic):not(.ic):not(.dl){opacity:0;filter:blur(4px)}
+.tb.busy{opacity:1;pointer-events:none}.tb.busy svg{animation:none}
+.livebtn.spin .ic svg{animation:none}
+/* toast：頂端小膠囊展開成通知，再縮回去（尺寸由程式的彈簧算） */
+#toast{top:86px;transform:translateX(-50%);padding:0;border-radius:22px;background:var(--ui);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:none;white-space:normal}
+#toast.on{transform:translateX(-50%)}
+#toast span{display:block;padding:0 22px;max-width:560px;text-align:center;line-height:1.45;opacity:0;filter:blur(4px);transition:opacity .15s,filter .15s}
+#toast.in span{opacity:1;filter:none}
+/* 3D 空間：暖灰場景、白色膠囊、黑色按鈕、Geist（只改外框與背景，頁面截圖不變） */
+#space{background:radial-gradient(ellipse at 50% 38%,#F3F1EC 0%,#E9E6E1 60%,#DEDAD3 100%)}
+#space .hui{font-family:var(--ui-font);color:var(--ui)}
+#space .htop{padding:9px 16px;background:#fff;backdrop-filter:none;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14px;gap:8px}
+#space .hdot{width:8px;height:8px;border-radius:2px;background:var(--ui)}
+#space .hlab{color:var(--ui-sub)}
+#space .hhint{display:flex;align-items:center;gap:6px;background:#fff;color:var(--ui-sub);font-size:13px;padding:7px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+#space .hhint kbd{font:500 12px var(--ui-font);color:var(--ui);background:var(--ui-h);border-radius:6px;padding:2px 7px;box-shadow:inset 0 0 0 1px var(--ui-line)}
+#space .hhint i{width:1px;height:14px;background:var(--ui-line);margin:0 6px}
+#space .hbot{padding:5px;gap:4px;background:#fff;backdrop-filter:none;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 30px rgba(40,30,20,.08)}
+#space .hb{height:40px;min-width:40px;background:none;color:var(--ui);font:500 20px var(--ui-font);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#space .hb:hover{background:var(--ui-h)}
+#space .hb svg{width:18px;height:18px}
+#space .hb.hov{font-size:14px;padding:0 14px}
+#space .hb.hov.on{background:var(--ui);color:#fff}
+#space .hb.hx{font-size:14px;padding:0 16px;background:var(--ui);color:#fff}
+#space .hb.hx:hover{background:#000}
+#space .hpg{font:600 15px var(--ui-font);font-variant-numeric:tabular-nums;min-width:72px}
+#space .hpg.in{animation:uiIn .22s both}
+#space .hprep{background:#fff;color:var(--ui);font-family:var(--ui-font);box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 30px rgba(40,30,20,.1)}
+#space .spanel{box-shadow:0 30px 60px rgba(40,30,20,.12)}
+/* 放大鏡 */
+#lens{position:fixed;left:0;top:0;z-index:61;width:260px;height:260px;border-radius:50%;overflow:hidden;pointer-events:none;opacity:0;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.28)}
+#lens .lin{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#lens .lin>.slide{position:absolute;inset:0}
+#lens i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(20,20,20,.55);box-shadow:0 0 0 1.5px #fff}
+body.lens-on #view{cursor:none}
+/* 播放時的操作說明列 */
+#playHint{position:fixed;left:50%;bottom:22px;z-index:62;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 14px;border-radius:999px;background:#fff;color:var(--ui-sub);font:500 13px var(--ui-font);white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform-origin:center bottom}
+#playHint span{display:flex;align-items:center;gap:5px}
+#playHint kbd{font:500 12px var(--ui-font);color:var(--ui);background:var(--ui-h);border-radius:6px;padding:2px 7px;box-shadow:inset 0 0 0 1px var(--ui-line)}
+#playHint i{width:1px;height:16px;background:var(--ui-line)}
+#playHint button{display:flex;align-items:center;gap:6px;border:0;background:var(--ui-h);color:var(--ui);font:500 13px var(--ui-font);border-radius:999px;padding:6px 8px 6px 12px;cursor:pointer}
+#playHint button svg{width:16px;height:16px}
+#playHint button.on{background:var(--ui);color:#fff}
+#playHint button.on kbd{background:#2b2b2b;color:#fff;box-shadow:none}
+@media(max-width:820px){#playHint span:not(:first-child){display:none}}
+/* 播放時的說明面板 */
+#playHelp{position:fixed;inset:0;z-index:63;background:rgba(20,20,20,.28);opacity:0;pointer-events:none}
+#playHelp .phc{position:absolute;left:50%;bottom:84px;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 120px);overflow:auto;background:#fff;color:var(--ui);border-radius:20px;padding:22px 26px 18px;font:14px/1.6 var(--ui-font);box-shadow:0 1px 2px rgba(0,0,0,.08),0 24px 60px rgba(0,0,0,.25);transform-origin:50% 100%}
+#playHelp h3{margin:0 0 12px;font-size:18px;font-weight:600}
+#playHelp dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;margin:0;align-items:baseline}
+#playHelp dt{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#playHelp dd{margin:0;color:#3a3936}
+#playHelp kbd{font:500 12px var(--ui-font);color:var(--ui);background:var(--ui-h);border-radius:6px;padding:2px 8px;box-shadow:inset 0 0 0 1px var(--ui-line);white-space:nowrap}
+#playHelp em{font-style:normal;color:var(--ui-sub);font-size:12px}
+#playHelp p{margin:14px 0 0;color:var(--ui-sub);font-size:12.5px}
+@media(max-width:600px){#playHelp dl{grid-template-columns:1fr;gap:2px 0}#playHelp dd{margin-bottom:8px}}
+/* 播放時放大的倍率標示 */
+#zoomHud{position:fixed;right:20px;bottom:20px;z-index:60;pointer-events:none;background:#fff;color:var(--ui);font:600 14px var(--ui-font);font-variant-numeric:tabular-nums;padding:7px 14px;border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.15);opacity:0}
+#view.zoomed{cursor:zoom-out}
+@media(prefers-reduced-motion:reduce){#bar *,#side *,#panel *,.menu *,#toast,#toast *,#space .hui *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body data-hl="glass" data-anim="on" data-leaf="on">
@@ -1857,8 +2006,8 @@ addEventListener('keydown',e=>{
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1,-1)}
   else if(e.key==='Home')go(0,-1);else if(e.key==='End')go(slides.length-1,1);
   else if(e.key==='Escape'&&document.body.classList.contains('present'))stopPlay();
-  else if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)openPresenter();
-  else if(PLAYER&&(e.key==='f'||e.key==='F')){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+  else if((e.key==='p'||e.key==='P'||e.code==='KeyP')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)openPresenter();
+  else if(PLAYER&&(e.key==='f'||e.key==='F'||e.code==='KeyF')){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
 });
 
 /* ---------------- editing ---------------- */
@@ -1886,22 +2035,22 @@ if(!PLAYER){const ta=document.getElementById('sNotes');ta.addEventListener('inpu
 function presClone(i){const s=slides[i];if(!s)return '';const c=pageClone(s),src=[...s.querySelectorAll('canvas')];
   [...c.querySelectorAll('canvas')].forEach((d,k)=>{const o=src[k];if(!o)return;try{const im=document.createElement('img');im.src=o.toDataURL();im.style.cssText=d.style.cssText;im.style.width=o.clientWidth+'px';im.style.height=o.clientHeight+'px';d.replaceWith(im)}catch(e){}});
   return c.outerHTML}
-const PRES_CSS=`html,body.pres{background:#15171c}
-body.pres{margin:0;color:#ECEAE4;font-family:'Noto Sans TC','PingFang TC',sans-serif;height:100vh;overflow:hidden;display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:14px 18px;padding:16px 18px;box-sizing:border-box}
+const PRES_CSS=`html,body.pres{background:#121212}
+body.pres{margin:0;color:#ECEAE4;font-family:Geist,'Noto Sans TC','PingFang TC',sans-serif;height:100vh;overflow:hidden;display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:14px 18px;padding:16px 18px;box-sizing:border-box}
 #ph{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#ph .tm{font:700 40px/1 'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;min-width:150px}
-#ph .clk{font:500 18px 'SF Mono',Menlo,monospace;opacity:.55;margin-right:auto}
-#ph .no{font:700 22px 'SF Mono',Menlo,monospace;min-width:96px;text-align:center}
-#ph button{border:1px solid #343944;background:#20242c;color:#ECEAE4;border-radius:10px;padding:9px 16px;font:600 15px 'Noto Sans TC',sans-serif;cursor:pointer}
-#ph button:hover{background:#2b303a}#ph button.pri{background:#1f9d63;border-color:#1f9d63}
+#ph .tm{font:600 40px/1 Geist,'SF Mono',Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:1px;min-width:150px}
+#ph .clk{font:500 18px Geist,Menlo,monospace;font-variant-numeric:tabular-nums;opacity:.55;margin-right:auto}
+#ph .no{font:600 22px Geist,Menlo,monospace;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+#ph button{border:1px solid #2E2E2E;background:#1E1E1E;color:#ECEAE4;border-radius:999px;padding:9px 18px;font:500 15px Geist,'Noto Sans TC',sans-serif;cursor:pointer}
+#ph button:hover{background:#2A2A2A}#ph button.pri{background:#F3F1EC;border-color:#F3F1EC;color:#141414}
 .col{display:flex;flex-direction:column;gap:8px;min-height:0}
 .lab{font-size:13px;letter-spacing:3px;opacity:.55}
-.pv{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #2c3038;flex:none}
-.pv.cur{box-shadow:0 0 0 3px #1f9d63}
+.pv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #2E2E2E;flex:none}
+.pv.cur{box-shadow:0 0 0 2px #F3F1EC}
 .pvin{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
 .pvin .end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;color:#8a8f99;background:#1b1e24}
-#prNotes{flex:1;min-height:0;background:#0f1115;color:#F3F1EC;border:1px solid #2c3038;border-radius:10px;padding:16px 18px;font:26px/1.6 'Noto Sans TC','PingFang TC',sans-serif;resize:none;outline:none}
-#prNotes:focus{border-color:#1f9d63}
+#prNotes{flex:1;min-height:0;background:#1A1A1A;color:#F3F1EC;border:1px solid #2E2E2E;border-radius:12px;padding:16px 18px;font:26px/1.6 'Noto Sans TC','PingFang TC',sans-serif;resize:none;outline:none}
+#prNotes:focus{border-color:#F3F1EC}
 #prNotes[readonly]{opacity:.9}`;
 function presFit(){if(!PW||PW.closed)return;PW.document.querySelectorAll('.pv').forEach(pv=>{const k=pv.clientWidth/1920;const i=pv.querySelector('.pvin');if(i)i.style.transform='scale('+k+')'})}
 function presUpdate(notesOnly){if(!PW||PW.closed)return;const d=PW.document,ta=d.getElementById('prNotes');if(!ta)return;
@@ -1952,8 +2101,37 @@ document.getElementById('bReset').onclick=()=>{if(!confirm('要清除所有文�
   try{localStorage.removeItem(KEY+':ed');localStorage.removeItem(KEY+':set')}catch(e){}location.reload()};
 
 /* ---------------- toast ---------------- */
+/* ================= 控制台的彈簧動態 =================
+   uiSpring(x,k,d)：k 剛性、d 阻尼，阻尼比約 0.8～0.95（最多一點點回彈）。uiTo(s,目標,k,d) 讓它動；系統開了「減少動態」就直接跳到目標。
+   全部只作用在編輯介面；投影片、版型都不碰。 */
+/* 用 var：這段在 { } 區塊裡，後面的介面程式也要用得到 */
+var UIRM=matchMedia('(prefers-reduced-motion: reduce)'),uiLive=new Set(),uiRaf=0,uiLast=0;
+function uiSpring(x,k=380,d=34){return{x,v:0,t:x,k,d,on:null}}
+function uiTo(s,t,k,d){s.t=t;if(k)s.k=k;if(d)s.d=d;if(UIRM.matches){s.x=t;s.v=0;s.on&&s.on();return}uiLive.add(s);if(!uiRaf){uiLast=0;uiRaf=requestAnimationFrame(uiTick)}}
+function uiTick(ts){const dt=uiLast?Math.min(.034,(ts-uiLast)/1000):.016;uiLast=ts;
+  for(const s of uiLive){for(let i=0;i<4;i++){const a=-s.k*(s.x-s.t)-s.d*s.v;s.v+=a*dt/4;s.x+=s.v*dt/4}
+    if(Math.abs(s.x-s.t)<.05&&Math.abs(s.v)<.05){s.x=s.t;s.v=0;uiLive.delete(s)}s.on&&s.on()}
+  uiRaf=uiLive.size?requestAnimationFrame(uiTick):0}
+/* 液體指示器：往哪邊移，那一側用快彈簧、另一側用慢彈簧，所以先拉長再收回 */
+function uiLiquid(el){const L=uiSpring(0),R=uiSpring(0);let first=true;const d=()=>{el.style.left=L.x+'px';el.style.width=Math.max(0,R.x-L.x)+'px'};L.on=R.on=d;
+  return b=>{if(!b||!b.offsetWidth){el.style.opacity=0;return}el.style.opacity=1;const l=b.offsetLeft,r=l+b.offsetWidth;
+    if(first){first=false;L.x=L.t=l;R.x=R.t=r;L.v=R.v=0;d();return}
+    if(Math.abs(L.t-l)<.5&&Math.abs(R.t-r)<.5)return;
+    const right=l>L.t;uiTo(R,r,right?620:240,right?46:30);uiTo(L,l,right?240:620,right?30:46)}}
+/* 某個容器裡「哪顆按鈕是 .on」一變就叫 cb（程式各處用 classList.toggle('on') 切換，這裡用 MutationObserver 統一接） */
+function uiWatchOn(box,cb){const mo=new MutationObserver(()=>cb());mo.observe(box,{subtree:true,attributes:true,attributeFilter:['class']});return mo}
+/* toast：頂端小膠囊 → 展開成通知 → 縮回膠囊再消失（寬、高、圓角、透明度都是彈簧） */
 const toastEl=document.getElementById('toast');let toT;
-function toast(m,ms=2600){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toT);if(ms)toT=setTimeout(()=>toastEl.classList.remove('on'),ms)}
+const TW=uiSpring(0),TH=uiSpring(0),TA=uiSpring(0),tDraw=()=>{const st=toastEl.style;st.width=TW.x+'px';st.height=TH.x+'px';st.borderRadius=Math.min(TH.x/2,22)+'px';st.opacity=TA.x};TW.on=TH.on=TA.on=()=>toastEl&&tDraw();
+function toastHide(){if(!toastEl)return;toastEl.classList.remove('in');
+  toastEl._t2=setTimeout(()=>{uiTo(TW,96,300,32);uiTo(TH,6,300,32);toastEl._t2=setTimeout(()=>{uiTo(TA,0,300,34);toastEl._t2=setTimeout(()=>toastEl.classList.remove('on'),UIRM.matches?0:260)},UIRM.matches?0:220)},UIRM.matches?0:140)}
+function toast(m,ms=2600){if(!toastEl)return;clearTimeout(toT);clearTimeout(toastEl._t2);
+  let sp=toastEl.querySelector('span');if(!sp){toastEl.textContent='';sp=document.createElement('span');toastEl.appendChild(sp)}
+  sp.textContent=m;toastEl.classList.add('on');const st=toastEl.style;st.width='auto';st.height='auto';
+  const w=Math.min(innerWidth-32,sp.offsetWidth+2),h=Math.max(44,sp.offsetHeight+22),fresh=TA.x<.05;
+  if(fresh){TW.x=96;TH.x=6;TW.v=TH.v=0;toastEl.classList.remove('in')}tDraw();uiTo(TA,1,600,50);
+  setTimeout(()=>{uiTo(TW,w,300,30);uiTo(TH,h,300,30);toastEl.classList.add('in')},fresh&&!UIRM.matches?90:0);
+  if(ms)toT=setTimeout(toastHide,ms)}
 
 /* ---------------- export ---------------- */
 const dd=document.getElementById('dd');
@@ -1994,16 +2172,17 @@ function expHTML(){
    Chrome／Edge 用 File System Access：第一次選檔案，之後直接覆蓋；檔案位置記在 IndexedDB（sheet-deck-files），重新開啟也不用再選。
    其他瀏覽器不能直接寫檔，改成下載 index.html，再手動換掉原檔。 */
 const SAVE_DB='sheet-deck-files';
-async function saveDeck(){
+var tbS=(f,id)=>{const b=document.getElementById(id);if(b&&window[f])window[f](b)};
+async function saveDeck(){tbS('tbBusy','bSave');
   const html='<!doctype html>\n'+cleanRoot({keepId:true}).outerHTML;
-  if(!window.showSaveFilePicker){download(new Blob([html],{type:'text/html'}),'index.html');toast('這個瀏覽器不能直接存回原檔，已下載 index.html：請用它換掉原本的簡報檔（Chrome、Edge 可以直接存）',6000);return}
+  if(!window.showSaveFilePicker){download(new Blob([html],{type:'text/html'}),'index.html');toast('這個瀏覽器不能直接存回原檔，已下載 index.html：請用它換掉原本的簡報檔（Chrome、Edge 可以直接存）',6000);tbS('tbDone','bSave');return}
   try{
     let h=await idbOp(SAVE_DB,'h','get',KEY);
     if(h&&h.queryPermission&&await h.queryPermission({mode:'readwrite'})!=='granted'&&await h.requestPermission({mode:'readwrite'})!=='granted')h=null;
     if(!h){h=await showSaveFilePicker({suggestedName:'index.html',types:[{description:'簡報 HTML',accept:{'text/html':['.html']}}]});await idbOp(SAVE_DB,'h','put',KEY,h)}
     const w=await h.createWritable();await w.write(html);await w.close();
-    toast('已存檔到「'+h.name+'」（'+new Date().toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})+'）');
-  }catch(e){if(e&&e.name==='AbortError')return;toast('存檔失敗：'+(e&&e.message||e)+'。可以改用「匯出 → 匯出 HTML」',6000)}
+    toast('已存檔到「'+h.name+'」（'+new Date().toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})+'）');tbS('tbDone','bSave');
+  }catch(e){tbS('tbIdle','bSave');if(e&&e.name==='AbortError')return;toast('存檔失敗：'+(e&&e.message||e)+'。可以改用「匯出 → 匯出 HTML」',6000)}
 }
 {const b=document.getElementById('bSave');if(b)b.onclick=saveDeck}
 addEventListener('keydown',e=>{if(PLAYER)return;if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveDeck()}});
@@ -2158,7 +2337,7 @@ liveSlides().forEach(sl=>{const t=CACHE[pageSrcKey(sl)];if(t){try{renderSlide(sl
 docSlides().forEach(sl=>{const t=CACHE[docKeyOf(sl)];if(t&&t.doc){try{renderDoc(sl,t)}catch(e){}}});
 if(!PLAYER){
   document.getElementById('bData').onclick=async e=>{e.stopPropagation();const fp=document.getElementById('failPop');if(fp&&fp.classList.contains('on')){fp.classList.remove('on');return}
-    await refreshData(true);showFails()};
+    tbS('tbBusy','bData');await refreshData(true);showFails();tbS(/失敗/.test((document.getElementById('dStat')||{}).textContent||'')?'tbIdle':'tbDone','bData')};
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.auto==='on')refreshData(true)});
 
@@ -2718,8 +2897,8 @@ async function spaceOpen(){if(SPACE.on||SPACE.busy)return;SPACE.busy=true;let ov
   ov=document.createElement('div');ov.id='space';
   ov.innerHTML=`<div class="sbg"></div><canvas class="sgl"></canvas><div class="slive"></div><div class="hui">
     <div class="htop"><span class="hdot"></span><b>3D 空間</b><span class="hlab"></span></div>
-    <div class="hprep" style="display:none"></div><div class="hhint">→ 空白鍵 點擊：下一頁　← 上一頁　O：全貌</div>
-    <div class="hbot"><button class="hb" data-h="prev" title="上一頁">‹</button><span class="hpg"></span><button class="hb" data-h="next" title="下一頁">›</button><button class="hb hov" data-h="over" title="一覽全貌（O）">🌌 全貌</button><button class="hb hx" data-h="exit">離開 Esc</button></div></div>`;
+    <div class="hprep" style="display:none"></div><div class="hhint"><kbd>→</kbd><kbd>空白鍵</kbd>點擊：下一頁<i></i><kbd>←</kbd>上一頁<i></i><kbd>O</kbd>全貌</div>
+    <div class="hbot"><button class="hb" data-h="prev" title="上一頁">‹</button><span class="hpg"></span><button class="hb" data-h="next" title="下一頁">›</button><button class="hb hov" data-h="over" title="一覽全貌（O）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="6" rx="1.5"/></svg>全貌</button><button class="hb hx" data-h="exit">離開 Esc</button></div></div>`;
   document.body.appendChild(ov);
   const cv=ov.querySelector('.sgl'),liveHost=ov.querySelector('.slive');
   r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});r.setPixelRatio(Math.min(1.25,devicePixelRatio||1));  /* 2x Retina = 4x pixels per frame; 1.25 looks the same while moving */r.outputColorSpace=T.SRGBColorSpace;r.setClearColor(0,0);
@@ -2754,10 +2933,11 @@ async function spaceOpen(){if(SPACE.on||SPACE.busy)return;SPACE.busy=true;let ov
   function blendTo(grid){items.forEach(it=>{it.wait=(grid?it.i:N-1-it.i)*.035})}
   /* 背景漂浮的圓形裝飾：平面背景層，依鏡頭位置做視差移動 */
   /* 背景漂浮的圓形裝飾：畫在 WebGL 場景裡，由顯示卡一起畫（不再每格畫面更新幾十個網頁元素） */
-  const cols=['#DC9A8B','#E9A576','#CDA4A4','#F1C9BC','#F6DCD6','#4F6B6B'];
+  /* 控制台改版：黑白單色。深色只用來畫細環和點陣（透明度低），淺色畫實心圓 */
+  const cols=['#141414','#141414','#FFFFFF','#FFFFFF','#F6F4F0','#D6D1CA'];
   const dotTex=col=>{const c=document.createElement('canvas');c.width=c.height=60;const g=c.getContext('2d');g.fillStyle=col;g.beginPath();g.arc(30,30,13,0,7);g.fill();
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;return t};
-  for(let j=0;j<Math.max(24,N*5);j++){const sz=160+rnd()*900,col=cols[Math.floor(rnd()*cols.length)],kind=rnd(),op=+(.35+rnd()*.5).toFixed(2),sx=.75+rnd()*.25;let g,map=null;
+  for(let j=0;j<Math.max(24,N*5);j++){const sz=160+rnd()*900,kind=rnd(),dark=kind<.42,col=dark?'#141414':cols[2+Math.floor(rnd()*4)],op=+(dark?(kind<.28?.2+rnd()*.18:.26+rnd()*.16):(.5+rnd()*.45)).toFixed(2),sx=1;let g,map=null;
     if(kind<.28){const t=Math.max(10,sz*.045);g=new T.RingGeometry(sz/2-t,sz/2,64)}
     else if(kind<.42){const w=sz*.8,h=sz*.5;map=dotTex(col);map.repeat.set(w/60,h/60);g=new T.PlaneGeometry(w,h)}
     else g=new T.CircleGeometry(sz/2,64);
@@ -3103,13 +3283,13 @@ if(!PLAYER)document.getElementById('bImg').onclick=async()=>{
   const can=['gemini','openai'].filter(p=>keyOf(p)),p=can.includes(provNow())?provNow():can[0];
   if(!p){openTab('doc');toast('AI 插圖要用 Gemini 或 ChatGPT 的金鑰（Claude 不能畫圖）：請先在右側「文件」分頁選 Gemini 或 ChatGPT，貼上金鑰',7000);return}
   const desc=String(prompt('想要什麼樣的插圖？用一兩句話描述畫面（例如：一座由程式碼長成的花園，園丁正在修剪枝葉）\n圖片會用 '+AIP[p].name+' 產生，費用算在你的金鑰上。','')||'').trim();if(!desc)return;
-  const b=document.getElementById('bImg');b.classList.add('busy');toast(AIP[p].name+' 正在畫圖…（大約 10～40 秒）',0);
+  const b=document.getElementById('bImg');b.classList.add('busy');tbS('tbBusy','bImg');toast(AIP[p].name+' 正在畫圖…（大約 10～40 秒）',0);
   try{const out=await genImage(p,keyOf(p),desc,m=>toast(m,0)),url=await shrinkImg(out.url),id='i'+Date.now().toString(36);
     IMGMEM[id]=url;await imgDB('put',id,url);
     (S.imgs=S.imgs||{})[id]={title:desc.length>20?desc.slice(0,20)+'…':desc,prompt:desc,by:AIP[p].name+'（'+out.model+'）',at:new Date().toLocaleDateString('zh-TW')};
-    addImgSlide(id);toast('已新增插圖頁。標題可以直接點投影片修改',5000)}
+    addImgSlide(id);tbS('tbDone','bImg');toast('已新增插圖頁。標題可以直接點投影片修改',5000)}
   catch(e){toast('⚠️ '+aiErr(e),8000)}
-  finally{b.classList.remove('busy')}};
+  finally{b.classList.remove('busy');if(b.dataset.st==='busy')tbS('tbIdle','bImg')}};
 
 /* ---------------- keynote-style shell ---------------- */
 if(!PLAYER){
@@ -3165,14 +3345,146 @@ if(!PLAYER){
     const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';
     inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
       if(f.size>AIP[p].mb*1024*1024){toast('PDF 太大了（'+AIP[p].name+' 上限約 '+AIP[p].mb+' MB），請先拆成小檔',6000);return}
-      const b=document.getElementById('bPdf');b.classList.add('busy');toast(AIP[p].name+' 正在閱讀「'+f.name+'」…（頁數多時可能要 1 分鐘）',0);
+      const b=document.getElementById('bPdf');b.classList.add('busy');tbS('tbBusy','bPdf');toast(AIP[p].name+' 正在閱讀「'+f.name+'」…（頁數多時可能要 1 分鐘）',0);
       try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
         const out=await summarize(p,key,model,b64,f.name,m=>toast(m,0)),id='p'+Date.now().toString(36);
-        (S.pdfs=S.pdfs||{})[id]={name:f.name,...out,by:AIP[p].name+'（'+out.model+'）',at:new Date().toLocaleDateString('zh-TW')};addPdfSlide(id);toast('已新增 PDF 摘要頁：'+out.title,5000)}
+        (S.pdfs=S.pdfs||{})[id]={name:f.name,...out,by:AIP[p].name+'（'+out.model+'）',at:new Date().toLocaleDateString('zh-TW')};addPdfSlide(id);tbS('tbDone','bPdf');toast('已新增 PDF 摘要頁：'+out.title,5000)}
       catch(e){toast('⚠️ '+aiErr(e),8000)}
-      finally{b.classList.remove('busy')}};
+      finally{b.classList.remove('busy');if(b.dataset.st==='busy')tbS('tbIdle','bPdf')}};
     inp.click()};
 }
+if(!PLAYER){
+  /* 1. 按下：縮到 94% 再彈回 */
+  addEventListener('pointerdown',e=>{const b=e.target.closest('#bar .tb,#side .stool button,#panel .btn,#pager button');if(!b)return;
+    const s=b._uiS||(b._uiS=uiSpring(1,900,40));s.on=()=>b.style.transform=s.x===1?'':`scale(${s.x})`;uiTo(s,.94);
+    const up=()=>{uiTo(s,1,520,26);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
+  /* 2. 載入中 → 打勾：tbBusy(按鈕) 開始；tbDone(按鈕) 成功；tbIdle(按鈕) 失敗或取消（不打勾） */
+  const TB_LB={bSave:['存檔中','已存檔'],bImg:['畫圖中','已完成'],bPdf:['讀取中','已摘要']};
+  document.querySelectorAll('#bSave,#bImg,#bPdf,#bData').forEach(b=>{const ic=b.querySelector('.ic')||b.querySelector('svg');if(!ic)return;
+    let host=ic;if(ic.tagName.toLowerCase()==='svg'){host=document.createElement('span');host.className='tic';ic.replaceWith(host);host.appendChild(ic)}else host.classList.add('tic');
+    host.insertAdjacentHTML('beforeend','<svg class="t-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></svg><svg class="t-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')});
+  const tbLabel=(b,t)=>{const l=[...b.children].find(x=>x.tagName==='SPAN'&&!x.classList.contains('tic')&&!x.classList.contains('dl'));if(!l||t==null)return;
+    if(!b._uiLb)b._uiLb=l.textContent;b.classList.add('lbswap');setTimeout(()=>{l.textContent=t;b.classList.remove('lbswap')},UIRM.matches?0:140)};
+  window.tbBusy=b=>{if(!b)return;clearTimeout(b._uiT);b.dataset.st='busy';const m=TB_LB[b.id];if(m)tbLabel(b,m[0])};
+  window.tbDone=b=>{if(!b)return;clearTimeout(b._uiT);b.dataset.st='done';const m=TB_LB[b.id];if(m)tbLabel(b,m[1]);b._uiT=setTimeout(()=>tbIdle(b),1500)};
+  window.tbIdle=b=>{if(!b)return;clearTimeout(b._uiT);delete b.dataset.st;if(b._uiLb!=null)tbLabel(b,b._uiLb)};
+  /* 3. 右上分頁：液體底線 */
+  {const box=document.querySelector('.itabs');if(box){const ul=document.createElement('span');ul.className='ul';box.prepend(ul);const mv=uiLiquid(ul);
+    const sync=()=>mv(box.querySelector('.tb.on'));uiWatchOn(box,sync);requestAnimationFrame(sync);addEventListener('resize',sync)}}
+  /* 4. 分段控制：白色指示塊；只有開／關兩個選項的（小圖案、進場動畫、自動更新）改成開關 */
+  const SW={leaf:'顯示小圖案',anim:'元素進場動畫',auto:'自動更新（每 30 秒）'};
+  document.querySelectorAll('#panel .seg,#panel .segc').forEach(g=>{
+    const k=g.dataset.k;
+    if(SW[k]){g.classList.add('as-sw');const lab=g.previousElementSibling;if(k!=='leaf'&&lab&&lab.matches('label.h'))lab.style.display='none';
+      g.insertAdjacentHTML('afterend',`<div class="swrow"><span>${SW[k]}</span><button class="uisw" role="switch" aria-label="${SW[k]}"><span class="kn"></span></button></div>`);
+      const sw=g.nextElementSibling.querySelector('.uisw'),kn=sw.querySelector('.kn'),L=uiSpring(3),R=uiSpring(23),P=uiSpring(0);let on=null;
+      const d=()=>{kn.style.left=L.x+'px';kn.style.width=(R.x-L.x)+'px';sw.style.background=`color-mix(in srgb,var(--ui) ${P.x*100}%,#D9D5CF)`};L.on=R.on=P.on=d;
+      const sync=()=>{const v=!!g.querySelector('[data-v=on].on');if(v===on)return;const first=on===null;on=v;sw.setAttribute('aria-checked',v);
+        if(first){L.x=L.t=v?21:3;R.x=R.t=v?41:23;P.x=P.t=v?1:0;d();return}
+        uiTo(v?R:L,v?41:3,640,46);uiTo(v?L:R,v?21:23,230,30);uiTo(P,v?1:0,300,34)};
+      sw.onclick=()=>{const b=g.querySelector(`[data-v=${on?'off':'on'}]`);if(b)b.click()};uiWatchOn(g,sync);sync();return}
+    const liq=document.createElement('span');liq.className='liq';g.prepend(liq);const mv=uiLiquid(liq),sync=()=>mv(g.querySelector('button.on'));uiWatchOn(g,sync);
+    new ResizeObserver(sync).observe(g)});
+  /* 5. 下拉選單從按鈕本身長出來；關閉時縮回按鈕 */
+  document.querySelectorAll('.dd').forEach(dd=>{const menu=dd.querySelector('.menu'),btn=dd.querySelector(':scope>button');if(!menu||!btn)return;
+    const T=uiSpring(0),Lf=uiSpring(0),Rt=uiSpring(0),B=uiSpring(0),Rad=uiSpring(14);let was=false,closing=0;
+    const d=()=>{const st=menu.style;st.setProperty('--m-t',T.x+'px');st.setProperty('--m-l',Lf.x+'px');st.setProperty('--m-r',Rt.x+'px');st.setProperty('--m-b',B.x+'px');st.setProperty('--m-rad',Rad.x+'px')};T.on=Lf.on=Rt.on=B.on=Rad.on=d;
+    const fromBtn=()=>{const m=menu.getBoundingClientRect(),b=btn.getBoundingClientRect();return{t:b.top-m.top,l:b.left-m.left,r:m.right-b.right,b:m.bottom-b.bottom}};
+    new MutationObserver(()=>{const open=dd.classList.contains('open');if(open===was)return;was=open;
+      if(open){clearTimeout(closing);dd.classList.remove('closing');[...menu.children].forEach((c,i)=>c.style.setProperty('--i',i));
+        const f=fromBtn();T.x=f.t;Lf.x=f.l;Rt.x=f.r;B.x=f.b;Rad.x=12;[T,Lf,Rt,B,Rad].forEach(s=>s.v=0);d();uiTo(T,0,300,30);uiTo(Lf,0,300,30);uiTo(Rt,0,300,30);uiTo(B,0,300,30);uiTo(Rad,14,300,30)}
+      else{if(UIRM.matches)return;dd.classList.add('closing');const f=fromBtn();uiTo(T,f.t,420,40);uiTo(Lf,f.l,420,40);uiTo(Rt,f.r,420,40);uiTo(B,f.b,420,40);uiTo(Rad,12,420,40);
+        closing=setTimeout(()=>dd.classList.remove('closing'),320)}}).observe(dd,{attributes:true,attributeFilter:['class']})});
+  /* 6. 滑桿：拖過頭時軌道被拉長（有阻力），放開彈回；填色跟著值走 */
+  document.querySelectorAll('#panel input[type=range],#textGrp input[type=range]').forEach(r=>{
+    const paint=()=>{const p=(r.value-r.min)/(r.max-r.min||1)*100;r.style.setProperty('--p',p+'%')};r.addEventListener('input',paint);
+    new MutationObserver(paint).observe(r,{attributes:true,attributeFilter:['value']});setTimeout(paint,0);setInterval(()=>{if(document.activeElement!==r)paint()},1500);
+    const E=uiSpring(0);let rect=null;E.on=()=>{const x=E.x;r.style.width=x?`calc(100% + ${Math.abs(x)}px)`:'';r.style.marginLeft=x<0?x+'px':''};
+    r.addEventListener('pointerdown',()=>{rect=r.getBoundingClientRect()});
+    addEventListener('pointermove',e=>{if(!rect||!(e.buttons&1))return;const over=e.clientX>rect.right?e.clientX-rect.right:e.clientX<rect.left?e.clientX-rect.left:0;
+      E.x=Math.sign(over)*30*Math.tanh(Math.abs(over)/60);E.v=0;uiLive.delete(E);E.on()});
+    addEventListener('pointerup',()=>{if(!rect)return;rect=null;uiTo(E,0,420,22)})});
+}
+/* 3D 空間的外框動態（純簡報 HTML 也有 3D 空間，所以不放在 !PLAYER 裡）：
+   按鈕按下彈回；打開時底部控制列、左上標籤從小膠囊長出來；頁碼換頁時模糊淡入 */
+addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#space .hb');if(!b)return;
+  const s=b._uiS||(b._uiS=uiSpring(1,900,40));s.on=()=>b.style.transform=s.x===1?'':`scale(${s.x})`;uiTo(s,.92);
+  const up=()=>{uiTo(s,1,520,26);removeEventListener('pointerup',up)};addEventListener('pointerup',up)},true);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.id!=='space')continue;
+  [['.hbot',0],['.htop',60],['.hhint',120]].forEach(([q,delay])=>{const el=n.querySelector(q);if(!el)return;const k=uiSpring(0);
+    k.on=()=>{el.style.opacity=Math.min(1,k.x*1.4);el.style.transform=(q==='.hbot'?'translateX(-50%) ':'')+`scale(${.55+.45*k.x},${.3+.7*k.x})`};k.on();el.style.transformOrigin=q==='.hhint'?'right center':q==='.htop'?'left center':'center';
+    setTimeout(()=>uiTo(k,1,320,30),UIRM.matches?0:delay+80)});
+  const pg=n.querySelector('.hpg');if(pg)new MutationObserver(()=>{pg.classList.remove('in');void pg.offsetWidth;pg.classList.add('in')}).observe(pg,{childList:true,characterData:true,subtree:true})}})
+  .observe(document.body,{childList:true});
+/* ---------------- 播放時：跟著游標放大、放大鏡、操作說明列 ----------------
+   放大：滾輪／觸控板捏合以游標為中心放大（1×～4×），放大後畫面跟著游標平移；Z 切換 2 倍、+／- 縮放、0 還原；放大時點一下或 Esc 是還原（不換頁、不離開）；換頁自動還原。
+     做法：#view 的 transform＝translate(-(z-1)·游標) scale(z)，游標下那一點不動；fit() 管的 #stage 不受影響。
+   放大鏡：M 鍵或說明列的按鈕。圓形鏡片跟著游標，裡面是目前這頁的靜態複本（圖表換成當下的圖片），滾輪改倍率（1.5×～5×），Esc 先關放大鏡。
+   說明列：播放一開始顯示幾秒、游標移到畫面下緣時再出現。說明面板：? 或 H（或說明列的「說明」）打開，列出每個快捷鍵的白話說明；Esc 依序關說明、放大鏡、放大，最後離開播放。 */
+{const zv=view,isPres=()=>PLAYER||document.body.classList.contains('present');
+  const Z=uiSpring(1,300,32),CX=uiSpring(0,260,32),CY=uiSpring(0,260,32);let mx=innerWidth/2,my=innerHeight/2;
+  const hud=document.createElement('div');hud.id='zoomHud';document.body.appendChild(hud);const HA=uiSpring(0,400,40);HA.on=()=>{hud.style.opacity=HA.x;hud.style.transform=`translateY(${(1-HA.x)*8}px)`};HA.on();
+  const draw=()=>{const z=Z.x;if(z<=1.0005){zv.style.transform='';zv.style.transformOrigin=''}else{zv.style.transformOrigin='0 0';zv.style.transform=`translate(${-(z-1)*CX.x}px,${-(z-1)*CY.x}px) scale(${z})`}
+    zv.classList.toggle('zoomed',Z.t>1.001);if(!LENS.on)hud.textContent=Z.t.toFixed(1)+'×'};Z.on=CX.on=CY.on=draw;
+  const zoomTo=(z,x,y)=>{z=Math.max(1,Math.min(4,z));if(x!=null){mx=x;my=y}if(Z.x<=1.0005){CX.x=CX.t=mx;CY.x=CY.t=my}uiTo(CX,mx);uiTo(CY,my);uiTo(Z,z);uiTo(HA,z>1.001?1:0)};
+  const reset=()=>zoomTo(1);window.__zoomReset=reset;
+  /* ---- 放大鏡 ---- */
+  const LENS={on:false},lens=document.createElement('div');lens.id='lens';lens.innerHTML='<div class="lin"></div><i></i>';document.body.appendChild(lens);
+  const lin=lens.querySelector('.lin'),LM=uiSpring(2.2,300,32),LA=uiSpring(0,420,34),LX=uiSpring(0,900,60),LY=uiSpring(0,900,60);let lensIdx=-1;
+  const lensDraw=()=>{const D=lens.offsetWidth||240,r=stage.getBoundingClientRect(),s=r.width/1920,k=s*LM.x;
+    lens.style.left=LX.x+'px';lens.style.top=LY.x+'px';lens.style.opacity=LA.x;lens.style.transform=`translate(-50%,-50%) scale(${.4+.6*LA.x})`;
+    const px=(LX.x-r.left)/s,py=(LY.x-r.top)/s;lin.style.transform=`translate(${D/2-px*k}px,${D/2-py*k}px) scale(${k})`};
+  LM.on=LA.on=LX.on=LY.on=lensDraw;
+  const lensFill=()=>{if(!LENS.on)return;lensIdx=cur;lin.innerHTML=typeof presClone==='function'?presClone(cur):'';lensDraw()};
+  const lensSet=on=>{if(on===LENS.on)return;LENS.on=on;document.body.classList.toggle('lens-on',on);
+    if(on){reset();LX.x=LX.t=mx;LY.x=LY.t=my;lensFill();hud.textContent='放大鏡 '+LM.t.toFixed(1)+'×';uiTo(HA,1)}else{uiTo(HA,0)}
+    uiTo(LA,on?1:0);hint.querySelector('[data-a=lens]').classList.toggle('on',on)};
+  window.__lens=lensSet;
+  /* 換頁時重新複製一次這頁（看 .slide 的 active 變化） */
+  new MutationObserver(()=>{if(LENS.on&&cur!==lensIdx)setTimeout(lensFill,60)}).observe(stage,{subtree:true,attributes:true,attributeFilter:['class']});
+  /* ---- 說明列 ---- */
+  const hint=document.createElement('div');hint.id='playHint';
+  hint.innerHTML=`<span><kbd>←</kbd><kbd>→</kbd>換頁</span><i></i><span><kbd>滾輪</kbd>放大</span><span><kbd>Z</kbd>2 倍</span><span><kbd>0</kbd>還原</span><i></i>`
+    +`<button data-a="lens" title="放大鏡（M）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>放大鏡 <kbd>M</kbd></button>`
+    +`<i></i><button data-a="help" title="打開完整說明（?）"><kbd>?</kbd>說明</button><span><kbd>Esc</kbd>離開</span>`;
+  document.body.appendChild(hint);const HB=uiSpring(0,320,30);let pin=false,hT=0;
+  HB.on=()=>{hint.style.opacity=Math.min(1,HB.x*1.3);hint.style.transform=`translateX(-50%) scale(${.6+.4*HB.x},${.4+.6*HB.x})`;hint.style.pointerEvents=HB.t>.5?'auto':'none'};HB.on();
+  const showHint=ms=>{clearTimeout(hT);uiTo(HB,1);if(ms&&!pin)hT=setTimeout(()=>{if(!pin&&!helpOn&&!hint.matches(':hover'))uiTo(HB,0)},ms)};
+  const hideHint=()=>{clearTimeout(hT);uiTo(HB,0)};
+  /* ---- 說明面板：? 打開，列出每個快捷鍵的白話說明；從畫面下方的說明列長出來 ---- */
+  const HELP=[['← → 空白鍵','換頁。也可以點畫面：點左邊四分之一回上一頁，其他地方下一頁'],['滾輪 · 觸控板捏合','以游標為中心放大，最多 4 倍；放大後移動游標，畫面跟著走'],['Z','一鍵放大 2 倍，再按一次還原'],['+ −','一段一段放大、縮小'],['0 · 點一下','回到原大小（放大時點畫面不會換頁）'],['M','放大鏡：圓形鏡片跟著游標；滾輪或 + − 調倍率（1.5～5 倍）'],['P','講者視窗：備忘稿、下一頁、計時器'],['?','打開或關閉這張說明'],['Esc','依序關掉說明、放大鏡、放大，最後離開播放']];
+  const help=document.createElement('div');help.id='playHelp';help.setAttribute('role','dialog');help.setAttribute('aria-label','播放時的操作說明');
+  help.innerHTML='<div class="phc"><h3>播放時的操作</h3><dl>'+HELP.map(([k,d])=>`<dt>${k.split(' ').map(x=>x==='·'?'<em>或</em>':`<kbd>${x}</kbd>`).join('')}</dt><dd>${d}</dd>`).join('')+'</dl><p>說明列會自動收起；游標移到畫面下緣就會再出現。</p></div>';
+  document.body.appendChild(help);const HP=uiSpring(0,320,30);let helpOn=false;
+  HP.on=()=>{help.style.opacity=Math.min(1,HP.x*1.4);help.style.pointerEvents=helpOn?'auto':'none';const c=help.querySelector('.phc');c.style.transform=`translate(-50%,${(1-HP.x)*36}%) scale(${.55+.45*HP.x},${.35+.65*HP.x})`};HP.on();
+  const helpSet=on=>{helpOn=on;uiTo(HP,on?1:0);hint.querySelector('[data-a=help]').classList.toggle('on',on);if(on)showHint();else showHint(1800)};
+  help.addEventListener('click',e=>{e.stopPropagation();if(!e.target.closest('.phc'))helpSet(false)});
+  hint.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='lens')lensSet(!LENS.on);else if(b.dataset.a==='help')helpSet(!helpOn)});
+  hint.addEventListener('pointerleave',()=>{if(!pin)showHint(1200)});
+  /* ---- 事件 ---- */
+  zv.addEventListener('wheel',e=>{if(!isPres()||e.defaultPrevented)return;e.preventDefault();const f=Math.exp(-e.deltaY*(e.ctrlKey?.012:.0025));
+    if(LENS.on){uiTo(LM,Math.max(1.5,Math.min(5,LM.t*f)));hud.textContent='放大鏡 '+LM.t.toFixed(1)+'×';return}zoomTo(Z.t*f,e.clientX,e.clientY)},{passive:false});
+  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(!isPres())return;
+    if(Z.t>1.001){uiTo(CX,mx);uiTo(CY,my)}
+    if(LENS.on){uiTo(LX,mx);uiTo(LY,my)}
+    if(my>innerHeight-90&&HB.t<.5)showHint(1800)});
+  zv.addEventListener('click',e=>{if(isPres()&&Z.t>1.001){e.stopImmediatePropagation();reset()}},true);
+  addEventListener('keydown',e=>{if(!isPres()||window.__gameFocus||e.metaKey||e.ctrlKey||e.altKey)return;const a=document.activeElement;if(a&&(a.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(a.tagName)))return;const k=e.key;
+    /* 用 e.code（實體按鍵）判斷：開著注音等中文輸入法時，e.key 會變成「ㄦ」「ㄈ」這類注音符號 */
+    const c=e.code,is=(codes,keys)=>codes.includes(c)||keys.includes(k);
+    if(is(['KeyZ'],['z','Z'])){e.preventDefault();if(LENS.on)lensSet(false);zoomTo(Z.t>1.001?1:2)}
+    else if(is(['KeyM'],['m','M'])){e.preventDefault();lensSet(!LENS.on)}
+    else if(is(['KeyH'],['?','h','H'])||(c==='Slash'&&e.shiftKey)){e.preventDefault();helpSet(!helpOn)}
+    else if(is(['Equal','NumpadAdd'],['+','='])){e.preventDefault();if(LENS.on){uiTo(LM,Math.min(5,LM.t*1.25));hud.textContent='放大鏡 '+LM.t.toFixed(1)+'×'}else zoomTo(Z.t*1.4)}
+    else if(is(['Minus','NumpadSubtract'],['-','_'])){e.preventDefault();if(LENS.on){uiTo(LM,Math.max(1.5,LM.t/1.25));hud.textContent='放大鏡 '+LM.t.toFixed(1)+'×'}else zoomTo(Z.t/1.4)}
+    else if(is(['Digit0','Numpad0'],['0'])){e.preventDefault();reset()}
+    else if(k==='Escape'&&(helpOn||LENS.on||Z.t>1.001)){e.preventDefault();e.stopImmediatePropagation();if(helpOn)helpSet(false);else if(LENS.on)lensSet(false);else reset()}
+    else if(['ArrowRight','ArrowDown','PageDown',' ','ArrowLeft','ArrowUp','PageUp','Home','End'].includes(k)){reset();if(LENS.on)setTimeout(lensFill,80)}},true);
+  /* 進入播放：說明列出現 4.5 秒；離開播放：全部還原 */
+  let was=false;const onMode=()=>{const p=isPres();if(p&&!was)showHint(4500);if(!p&&was){lensSet(false);if(helpOn)helpSet(false);pin=false;hideHint();Z.x=Z.t=1;Z.v=0;HA.x=HA.t=0;draw();HA.on()}was=p};
+  new MutationObserver(onMode).observe(document.body,{attributes:true,attributeFilter:['class']});
+  if(PLAYER)setTimeout(onMode,300);
+  addEventListener('resize',()=>{if(LENS.on)lensDraw()})}
 renderTexts();setEditable(!PLAYER);renderAllCharts();apply();fit();buildThumbs();refreshData(true);schedule();
 /* ---------------- 每段文字、每個區塊都能拖曳移動（位置存在 S.mv，跟著存檔與匯出 HTML） ---------------- */
 const MV_SEL='.card,.kp,.chip,.pt,.pr,.fm,.ringbox,.legend,.code,img';   // 可以整塊拖曳的元件（文字另外由 [data-ed] 加入）
